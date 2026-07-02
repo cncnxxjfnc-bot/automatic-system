@@ -1,0 +1,30 @@
+name: System Diagnostics
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnostics:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect System Information
+        shell: pwsh
+        run: |
+          Get-ComputerInfo | Out-File computerinfo.txt
+          Get-Service | Out-File services.txt
+          Get-Process | Sort CPU -Descending | Select -First 50 | Out-File processes.txt
+          Get-EventLog -LogName System -Newest 500 | Out-File system-events.txt
+
+      - name: Upload Diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics
+          path: |
+            computerinfo.txt
+            services.txt
+            processes.txt
+            system-events.txt
